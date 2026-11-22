@@ -1,0 +1,1 @@
+"""PlantDoc AI — Knowledge Package"""

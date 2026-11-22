@@ -1,0 +1,268 @@
+{
+  "0": {
+    "index": 0,
+    "class_name": "Apple___Apple_scab",
+    "plant": "Apple",
+    "disease": "Apple Scab",
+    "is_healthy": false
+  },
+  "1": {
+    "index": 1,
+    "class_name": "Apple___Black_rot",
+    "plant": "Apple",
+    "disease": "Black Rot",
+    "is_healthy": false
+  },
+  "2": {
+    "index": 2,
+    "class_name": "Apple___Cedar_apple_rust",
+    "plant": "Apple",
+    "disease": "Cedar Apple Rust",
+    "is_healthy": false
+  },
+  "3": {
+    "index": 3,
+    "class_name": "Apple___healthy",
+    "plant": "Apple",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "4": {
+    "index": 4,
+    "class_name": "Blueberry___healthy",
+    "plant": "Blueberry",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "5": {
+    "index": 5,
+    "class_name": "Cherry_(including_sour)___Powdery_mildew",
+    "plant": "Cherry",
+    "disease": "Powdery Mildew",
+    "is_healthy": false
+  },
+  "6": {
+    "index": 6,
+    "class_name": "Cherry_(including_sour)___healthy",
+    "plant": "Cherry",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "7": {
+    "index": 7,
+    "class_name": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+    "plant": "Maize",
+    "disease": "Gray Leaf Spot",
+    "is_healthy": false
+  },
+  "8": {
+    "index": 8,
+    "class_name": "Corn_(maize)___Common_rust_",
+    "plant": "Maize",
+    "disease": "Common Rust",
+    "is_healthy": false
+  },
+  "9": {
+    "index": 9,
+    "class_name": "Corn_(maize)___Northern_Leaf_Blight",
+    "plant": "Maize",
+    "disease": "Leaf Blight",
+    "is_healthy": false
+  },
+  "10": {
+    "index": 10,
+    "class_name": "Corn_(maize)___healthy",
+    "plant": "Maize",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "11": {
+    "index": 11,
+    "class_name": "Grape___Black_rot",
+    "plant": "Grape",
+    "disease": "Black Rot",
+    "is_healthy": false
+  },
+  "12": {
+    "index": 12,
+    "class_name": "Grape___Esca_(Black_Measles)",
+    "plant": "Grape",
+    "disease": "Black Measles",
+    "is_healthy": false
+  },
+  "13": {
+    "index": 13,
+    "class_name": "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+    "plant": "Grape",
+    "disease": "Leaf Blight",
+    "is_healthy": false
+  },
+  "14": {
+    "index": 14,
+    "class_name": "Grape___healthy",
+    "plant": "Grape",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "15": {
+    "index": 15,
+    "class_name": "Orange___Haunglongbing_(Citrus_greening)",
+    "plant": "Orange",
+    "disease": "Citrus Greening",
+    "is_healthy": false
+  },
+  "16": {
+    "index": 16,
+    "class_name": "Peach___Bacterial_spot",
+    "plant": "Peach",
+    "disease": "Bacterial Spot",
+    "is_healthy": false
+  },
+  "17": {
+    "index": 17,
+    "class_name": "Peach___healthy",
+    "plant": "Peach",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "18": {
+    "index": 18,
+    "class_name": "Pepper,_bell___Bacterial_spot",
+    "plant": "Pepper",
+    "disease": "Bacterial Spot",
+    "is_healthy": false
+  },
+  "19": {
+    "index": 19,
+    "class_name": "Pepper,_bell___healthy",
+    "plant": "Pepper",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "20": {
+    "index": 20,
+    "class_name": "Potato___Early_blight",
+    "plant": "Potato",
+    "disease": "Early Blight",
+    "is_healthy": false
+  },
+  "21": {
+    "index": 21,
+    "class_name": "Potato___Late_blight",
+    "plant": "Potato",
+    "disease": "Late Blight",
+    "is_healthy": false
+  },
+  "22": {
+    "index": 22,
+    "class_name": "Potato___healthy",
+    "plant": "Potato",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "23": {
+    "index": 23,
+    "class_name": "Raspberry___healthy",
+    "plant": "Raspberry",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "24": {
+    "index": 24,
+    "class_name": "Soybean___healthy",
+    "plant": "Soybean",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "25": {
+    "index": 25,
+    "class_name": "Squash___Powdery_mildew",
+    "plant": "Squash",
+    "disease": "Powdery Mildew",
+    "is_healthy": false
+  },
+  "26": {
+    "index": 26,
+    "class_name": "Strawberry___Leaf_scorch",
+    "plant": "Strawberry",
+    "disease": "Leaf Scorch",
+    "is_healthy": false
+  },
+  "27": {
+    "index": 27,
+    "class_name": "Strawberry___healthy",
+    "plant": "Strawberry",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "28": {
+    "index": 28,
+    "class_name": "Tomato___Bacterial_spot",
+    "plant": "Tomato",
+    "disease": "Bacterial Spot",
+    "is_healthy": false
+  },
+  "29": {
+    "index": 29,
+    "class_name": "Tomato___Early_blight",
+    "plant": "Tomato",
+    "disease": "Early Blight",
+    "is_healthy": false
+  },
+  "30": {
+    "index": 30,
+    "class_name": "Tomato___Late_blight",
+    "plant": "Tomato",
+    "disease": "Late Blight",
+    "is_healthy": false
+  },
+  "31": {
+    "index": 31,
+    "class_name": "Tomato___Leaf_Mold",
+    "plant": "Tomato",
+    "disease": "Leaf Mold",
+    "is_healthy": false
+  },
+  "32": {
+    "index": 32,
+    "class_name": "Tomato___Septoria_leaf_spot",
+    "plant": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "is_healthy": false
+  },
+  "33": {
+    "index": 33,
+    "class_name": "Tomato___Spider_mites Two-spotted_spider_mite",
+    "plant": "Tomato",
+    "disease": "Spider Mites",
+    "is_healthy": false
+  },
+  "34": {
+    "index": 34,
+    "class_name": "Tomato___Target_Spot",
+    "plant": "Tomato",
+    "disease": "Target Spot",
+    "is_healthy": false
+  },
+  "35": {
+    "index": 35,
+    "class_name": "Tomato___Tomato_mosaic_virus",
+    "plant": "Tomato",
+    "disease": "Mosaic Virus",
+    "is_healthy": false
+  },
+  "36": {
+    "index": 36,
+    "class_name": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+    "plant": "Tomato",
+    "disease": "Yellow Leaf Curl Virus",
+    "is_healthy": false
+  },
+  "37": {
+    "index": 37,
+    "class_name": "Tomato___healthy",
+    "plant": "Tomato",
+    "disease": "Healthy",
+    "is_healthy": true
+  }
+}

@@ -1,0 +1,421 @@
+@import "tailwindcss";
+
+/* ============================================
+   PLANTDOC AI — DESIGN SYSTEM
+   Editorial · Scientific · Botanical
+   ============================================ */
+
+@theme {
+  /* Background */
+  --color-bg-primary: #FAF9F6;
+  --color-bg-secondary: #F3F1EC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-elevated: #FEFEFE;
+
+  /* Typography */
+  --color-text-primary: #1A1A1A;
+  --color-text-secondary: #6B6B6B;
+  --color-text-tertiary: #9A9A9A;
+  --color-text-inverse: #FAFAFA;
+
+  /* Borders */
+  --color-border: #E5E2DC;
+  --color-border-strong: #D0CCC4;
+
+  /* Botanical (healthy/positive) */
+  --color-botanical: #4A6741;
+  --color-botanical-light: #E8EDE6;
+  --color-botanical-muted: #7A9472;
+
+  /* Olive (secondary botanical) */
+  --color-olive: #5C6B4E;
+  --color-olive-light: #EAF0E5;
+
+  /* Amber (warning/mild) */
+  --color-amber: #B8860B;
+  --color-amber-light: #F5ECD7;
+
+  /* Rust (severe/critical) */
+  --color-rust: #A0522D;
+  --color-rust-light: #F5E6DC;
+
+  /* Clay (accent/earth) */
+  --color-clay: #8B7355;
+  --color-clay-light: #F0EAE0;
+
+  /* Graphite (neutral/technical) */
+  --color-graphite: #4A4A4A;
+  --color-graphite-light: #F0F0F0;
+
+  /* Font families */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ============================================
+   TYPOGRAPHY UTILITIES
+   ============================================ */
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Display headings — editorial feel */
+.heading-editorial {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--color-text-primary);
+}
+
+/* Technical labels */
+.label-technical {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+/* Monospace values for confidence, percentages, IDs */
+.value-technical {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--color-text-primary);
+}
+
+/* ============================================
+   SEVERITY COLORS
+   ============================================ */
+
+.severity-healthy {
+  color: var(--color-botanical);
+  background-color: var(--color-botanical-light);
+}
+
+.severity-mild {
+  color: var(--color-olive);
+  background-color: var(--color-olive-light);
+}
+
+.severity-moderate {
+  color: var(--color-amber);
+  background-color: var(--color-amber-light);
+}
+
+.severity-severe {
+  color: var(--color-rust);
+  background-color: var(--color-rust-light);
+}
+
+/* ============================================
+   LAYOUT UTILITIES
+   ============================================ */
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 0;
+}
+
+.divider-strong {
+  border-top: 1px solid var(--color-border-strong);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-tertiary);
+}
+
+/* ============================================
+   FORM ELEMENTS
+   ============================================ */
+
+input, textarea, select {
+  font-family: var(--font-sans);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea,
+select {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  border-radius: 6px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--color-text-primary);
+  transition: border-color 0.15s ease;
+  outline: none;
+  width: 100%;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-botanical);
+  box-shadow: 0 0 0 2px var(--color-botanical-light);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+/* ============================================
+   BUTTON SYSTEM
+   ============================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-text-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-graphite);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-bg-secondary);
+  border-color: var(--color-text-secondary);
+}
+
+.btn-botanical {
+  background-color: var(--color-botanical);
+  color: white;
+  border-color: var(--color-botanical);
+}
+
+.btn-botanical:hover:not(:disabled) {
+  background-color: #3d5736;
+}
+
+.btn-sm {
+  font-size: 0.8125rem;
+  padding: 0.375rem 0.875rem;
+}
+
+.btn-lg {
+  font-size: 1rem;
+  padding: 0.75rem 1.75rem;
+}
+
+/* ============================================
+   CARD / SURFACE
+   ============================================ */
+
+.surface {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.surface-elevated {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s ease-in-out infinite;
+}
+
+/* ============================================
+   EDITORIAL & EXHIBITION UTILITIES
+   ============================================ */
+
+.font-editorial-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.tracking-editorial {
+  letter-spacing: -0.035em;
+}
+
+.leading-editorial {
+  line-height: 0.95;
+}
+
+.bg-paper {
+  background-color: #F5F2EB;
+}
+
+.bg-paper-dark {
+  background-color: #171815;
+  color: #F5F2EB;
+}
+
+.bg-botanical-dark {
+  background-color: #1A241D;
+  color: #F5F2EB;
+}
+
+/* Subtle scientific crosshairs & grid marks */
+.specimen-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(23, 24, 21, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 24, 21, 0.03) 1px, transparent 1px);
+}
+
+.specimen-grid-dark {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(245, 242, 235, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 242, 235, 0.04) 1px, transparent 1px);
+}
+
+/* Smooth custom cursor styles */
+@media (hover: hover) and (pointer: fine) {
+  .custom-cursor-active {
+    cursor: none !important;
+  }
+  .custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+/* Scientific scan line animation */
+@keyframes scanVertical {
+  0% { transform: translateY(-100%); opacity: 0; }
+  20% { opacity: 0.8; }
+  80% { opacity: 0.8; }
+  100% { transform: translateY(1000%); opacity: 0; }
+}
+
+.animate-scan-line {
+  animation: scanVertical 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Glowing plant vein animations */
+@keyframes veinPulse {
+  0%, 100% { stroke-opacity: 0.35; filter: drop-shadow(0 0 2px rgba(101, 113, 90, 0.3)); }
+  50% { stroke-opacity: 0.95; filter: drop-shadow(0 0 8px rgba(74, 103, 65, 0.8)); }
+}
+
+.animate-vein-pulse {
+  animation: veinPulse 3s ease-in-out infinite;
+}
+
+/* Laser calibration sweep */
+@keyframes laserSweep {
+  0% { transform: translateY(0%); opacity: 0; }
+  10% { opacity: 0.9; }
+  90% { opacity: 0.9; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+.animate-laser-sweep {
+  animation: laserSweep 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Organic noise overlay */
+.bg-noise {
+  background-image: radial-gradient(rgba(17, 19, 15, 0.08) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.bg-noise-dark {
+  background-image: radial-gradient(rgba(242, 239, 231, 0.06) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+
