@@ -6,7 +6,7 @@ import { useParams, Link } from 'react-router-dom';
 import {
   Download, MessageSquare, Check, AlertTriangle, Info,
   Leaf, Search, Activity, Clock, HelpCircle,
-  ChevronDown, ChevronUp, Send,
+  ChevronDown, ChevronUp, Send, Layers,
 } from 'lucide-react';
 import { diagnosisApi, feedbackApi, reportsApi, assistantApi } from '../lib/api';
 import {
@@ -19,7 +19,7 @@ import type {
 } from '../types';
 import { CONFIDENCE_LABELS } from '../types';
 
-type ViewMode = 'original' | 'segmentation' | 'gradcam' | 'gradcam_heatmap' | 'plant_region';
+type ViewMode = 'original' | 'segmentation' | 'gradcam' | 'gradcam_heatmap' | 'plant_region' | 'split_comparison';
 
 export default function DiagnosisResult() {
   const { id } = useParams<{ id: string }>();
@@ -639,17 +639,23 @@ export default function DiagnosisResult() {
 
       {/* Visual Evidence Lab */}
       <div className="mb-10">
-        <p className="label-technical mb-4">Evidence Lab</p>
+        <div className="flex items-center justify-between mb-3">
+          <p className="label-technical">Evidence Lab & Visual Layers</p>
+          <span className="text-[11px] text-[var(--color-text-tertiary)] font-mono">
+            Target Layer: backbone.features[18]
+          </span>
+        </div>
+
         <div className="flex gap-2 mb-4 flex-wrap">
-          {(['original', 'segmentation', 'gradcam', 'gradcam_heatmap', 'plant_region'] as ViewMode[]).map(mode => {
-            const artifact = getArtifact(mode);
-            if (!artifact && mode !== 'original') return null;
+          {(['original', 'segmentation', 'gradcam', 'gradcam_heatmap', 'plant_region', 'split_comparison'] as ViewMode[]).map(mode => {
+            if (mode !== 'original' && mode !== 'split_comparison' && !getArtifact(mode)) return null;
             const labels: Record<string, string> = {
               original: 'Original Specimen',
               segmentation: 'Affected Region (Segmentation)',
-              gradcam: 'Visual Evidence Overlay',
-              gradcam_heatmap: 'Evidence Heatmap',
-              plant_region: 'Plant Region',
+              gradcam: 'Grad-CAM Attention Overlay',
+              gradcam_heatmap: 'Attention Heatmap',
+              plant_region: 'Plant Mask',
+              split_comparison: 'Side-by-Side Dual View',
             };
             return (
               <button
@@ -667,34 +673,96 @@ export default function DiagnosisResult() {
           })}
         </div>
 
-        {currentImage && (
-          <div className="border border-[var(--color-border)] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">
-            <img
-              src={getArtifactUrl(currentImage.file_url)}
-              alt={`${viewMode} view`}
-              className="w-full object-contain max-h-[500px]"
-            />
+        {viewMode === 'split_comparison' ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border border-[var(--color-border)] rounded-lg p-4 bg-[var(--color-bg-secondary)]/30">
+            <div className="surface overflow-hidden">
+              <div className="p-2.5 bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] flex items-center justify-between">
+                <span className="font-semibold text-xs text-[var(--color-text-primary)]">Original Photographic Specimen</span>
+                <span className="font-mono text-[10px] text-[var(--color-text-tertiary)]">Input Sensor</span>
+              </div>
+              <div className="h-72 bg-black/5 flex items-center justify-center overflow-hidden">
+                {getArtifact('original') ? (
+                  <img
+                    src={getArtifactUrl(getArtifact('original')!.file_url)}
+                    alt="Original Specimen"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <span className="text-xs text-[var(--color-text-tertiary)]">Original unavailable</span>
+                )}
+              </div>
+            </div>
+
+            <div className="surface overflow-hidden">
+              <div className="p-2.5 bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] flex items-center justify-between">
+                <span className="font-semibold text-xs text-[var(--color-text-primary)]">
+                  {getArtifact('gradcam') ? 'Grad-CAM Attention Overlay' : 'Segmentation Mask'}
+                </span>
+                <span className="font-mono text-[10px] text-[var(--color-botanical)]">Attribution Map</span>
+              </div>
+              <div className="h-72 bg-black/5 flex items-center justify-center overflow-hidden">
+                {getArtifact('gradcam') ? (
+                  <img
+                    src={getArtifactUrl(getArtifact('gradcam')!.file_url)}
+                    alt="Grad-CAM Overlay"
+                    className="w-full h-full object-contain"
+                  />
+                ) : getArtifact('segmentation') ? (
+                  <img
+                    src={getArtifactUrl(getArtifact('segmentation')!.file_url)}
+                    alt="Segmentation"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <span className="text-xs text-[var(--color-text-tertiary)]">Artifact unavailable</span>
+                )}
+              </div>
+            </div>
           </div>
+        ) : (
+          currentImage && (
+            <div className="border border-[var(--color-border)] rounded-lg overflow-hidden bg-[var(--color-bg-secondary)]">
+              <img
+                src={getArtifactUrl(currentImage.file_url)}
+                alt={`${viewMode} view`}
+                className="w-full object-contain max-h-[500px]"
+              />
+            </div>
+          )
         )}
 
         {viewMode === 'gradcam' && (
           <div className="mt-3 flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
-            <Info size={14} className="mt-0.5 flex-shrink-0" />
-            <p>The visual evidence overlay highlights image regions exhibiting distinctive color variation, edge gradients, and lesion patterns that contributed to the computer-vision analysis.</p>
+            <Info size={14} className="mt-0.5 flex-shrink-0 text-[var(--color-botanical)]" />
+            <p>Grad-CAM Attention Overlay: Computes rectified gradients from the final convolutional stage <code className="font-mono text-[11px]">backbone.features[18]</code>. Highlights convolutional receptive fields that weighted most heavily toward predicting <strong>{diagnosis.disease_name}</strong>.</p>
           </div>
         )}
         {viewMode === 'gradcam_heatmap' && (
           <div className="mt-3 flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
-            <Info size={14} className="mt-0.5 flex-shrink-0" />
-            <p>The evidence heatmap shows the normalized intensity of detected foliar anomalies. Warmer colors indicate regions with higher concentration of irregular texture and chlorotic/necrotic coloration.</p>
+            <Info size={14} className="mt-0.5 flex-shrink-0 text-[var(--color-botanical)]" />
+            <p>Attention Heatmap: Normalized grayscale activation spectrum representing convolutional gradient concentration. Red/warmer contours signify peak neural network discriminative focus.</p>
           </div>
         )}
         {viewMode === 'segmentation' && (
           <div className="mt-3 flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
-            <Info size={14} className="mt-0.5 flex-shrink-0" />
-            <p>Green overlay marks detected leaf canopy. Red overlay marks areas identified as potentially affected lesions. This is an automated color-space segmentation estimate.</p>
+            <Info size={14} className="mt-0.5 flex-shrink-0 text-[var(--color-botanical)]" />
+            <p>Dual-Color Morphological Segmentation: Green overlay marks healthy foliar lamina; Red highlights necrotic/chlorotic lesion contours based on automated HSV color thresholding.</p>
           </div>
         )}
+
+        {/* Scientific Distinction Callout */}
+        <div className="surface p-4 mt-4 bg-[var(--color-bg-secondary)]/40 border border-[var(--color-border)] rounded-lg text-xs space-y-1.5">
+          <div className="flex items-center gap-2 font-semibold text-[var(--color-text-primary)]">
+            <Layers size={15} className="text-[var(--color-botanical)]" />
+            <span>Scientific Distinction: Segmentation vs. Explainable AI (Grad-CAM)</span>
+          </div>
+          <p className="text-[var(--color-text-secondary)] leading-relaxed">
+            <strong>Dual-Color Segmentation</strong> isolates biological leaf tissue from necrotic/chlorotic lesion contours using automated HSV color-space thresholding. Severity area percentage is derived strictly from this segmented lesion ratio.
+          </p>
+          <p className="text-[var(--color-text-secondary)] leading-relaxed">
+            <strong>Grad-CAM (Gradient-Weighted Class Activation Mapping)</strong> extracts gradients from convolutional layer <code className="font-mono text-[11px] bg-black/5 px-1 py-0.5 rounded">backbone.features[18]</code> to visualize model spatial attention. Grad-CAM visualizes features that influenced the classification decision and is <em>never</em> used as a quantitative tissue lesion mask.
+          </p>
+        </div>
       </div>
 
       <hr className="divider mb-8" />

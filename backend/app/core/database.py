@@ -4,16 +4,23 @@ Provides SQLAlchemy engine, session factory, and base model class.
 Includes automated fallback to local SQLite if PostgreSQL is unreachable.
 """
 
+from pathlib import Path
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
 from app.core.logging import logger
 
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent
+_DEFAULT_SQLITE_FILE = (_BACKEND_DIR / "plantdoc.db").resolve().as_posix()
+
 
 def _create_database_engine():
     db_url = settings.database_url
     if db_url.startswith("sqlite"):
+        # If relative sqlite URL like sqlite:///./plantdoc.db, anchor to backend directory
+        if "plantdoc.db" in db_url and not Path(db_url.replace("sqlite:///", "")).is_absolute():
+            db_url = f"sqlite:///{_DEFAULT_SQLITE_FILE}"
         return create_engine(
             db_url,
             connect_args={"check_same_thread": False},
@@ -35,10 +42,10 @@ def _create_database_engine():
         return eng
     except Exception as e:
         logger.warning(
-            f"PostgreSQL connection failed ({e}). Falling back to local SQLite database (sqlite:///./plantdoc.db)."
+            f"PostgreSQL connection failed ({e}). Falling back to local SQLite database (sqlite:///{_DEFAULT_SQLITE_FILE})."
         )
         return create_engine(
-            "sqlite:///./plantdoc.db",
+            f"sqlite:///{_DEFAULT_SQLITE_FILE}",
             connect_args={"check_same_thread": False},
             echo=settings.debug,
         )

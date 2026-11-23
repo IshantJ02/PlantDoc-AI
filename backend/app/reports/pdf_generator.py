@@ -234,15 +234,28 @@ def generate_diagnosis_report(diagnosis_data: dict, image_paths: dict) -> bytes:
     # SECTION 4: COMPUTER-VISION METHODOLOGY & SCOPE
     # ========================================================
     elements.append(Paragraph("4. COMPUTER-VISION METHODOLOGY & DIAGNOSTIC SCOPE", heading_style))
-    model_name = diagnosis_data.get("model_provider", "OpenCV Computer Vision Engine")
-    model_ver = diagnosis_data.get("model_version", "cv-1.2.0")
+    model_name = diagnosis_data.get("model_provider", "PlantDoc MobileNetV2 Vision Engine")
+    model_ver = diagnosis_data.get("model_version", "2.1.0")
+    is_mobilenet = any(k in model_name.lower() for k in ["mobilenet", "neural", "deep learning", "production"])
+
+    methodology = (
+        "MobileNetV2 Deep Residual Convolutional Neural Network with Temperature Scaling (T=1.35) and authentic Grad-CAM backpropagation on backbone.features[18]"
+        if is_mobilenet
+        else "OpenCV HSV Color-Space Anomaly Detection, Canny Edge Gradients & Lesion Morphology"
+    )
+    resolution = "224x224 RGB Normalized (ImageNet Mean/Std)" if is_mobilenet else "Preserves native resolution up to 512px with aspect-ratio preservation"
+    scope = (
+        "38 disease classes across 14 agricultural crops (PlantVillage Dataset, 87,000 real agricultural images)"
+        if is_mobilenet
+        else "Heuristic foliar disease symptom detection and healthy condition verification"
+    )
 
     model_table_data = [
-        [Paragraph("ENGINE NAME & VERSION", table_label_style), Paragraph(f"{model_name} &nbsp;&bull;&nbsp; Version {model_ver}", table_val_style)],
-        [Paragraph("ANALYSIS METHODOLOGY", table_label_style), Paragraph("OpenCV HSV Color-Space Anomaly Detection, Canny Edge Gradients & Lesion Morphology", table_val_style)],
-        [Paragraph("INPUT RESOLUTION", table_label_style), Paragraph("Preserves native resolution up to 512px with aspect-ratio preservation", table_val_style)],
-        [Paragraph("SUPPORTED CROPS", table_label_style), Paragraph("Tomato, Potato, Rice, Maize, Wheat, Apple, Grape", table_val_style)],
-        [Paragraph("DIAGNOSTIC SCOPE", table_label_style), Paragraph("Heuristic foliar disease symptom detection and healthy condition verification", table_val_style)],
+        [Paragraph("ENGINE NAME & VERSION", table_label_style), Paragraph(f"<b>{model_name}</b> &nbsp;&bull;&nbsp; Version {model_ver}", table_val_style)],
+        [Paragraph("ANALYSIS METHODOLOGY", table_label_style), Paragraph(methodology, table_val_style)],
+        [Paragraph("INPUT RESOLUTION", table_label_style), Paragraph(resolution, table_val_style)],
+        [Paragraph("SUPPORTED CROPS", table_label_style), Paragraph("Tomato, Potato, Rice, Maize, Wheat, Apple, Grape, Peach, Bell Pepper, Cherry, Strawberry", table_val_style)],
+        [Paragraph("DIAGNOSTIC SCOPE", table_label_style), Paragraph(scope, table_val_style)],
     ]
     t_model = Table(model_table_data, colWidths=[5 * cm, 12 * cm])
     t_model.setStyle(TableStyle([

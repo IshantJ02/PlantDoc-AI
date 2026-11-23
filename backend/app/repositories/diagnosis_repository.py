@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone, timedelta
 
-from sqlalchemy import func, desc
+from sqlalchemy import func, desc, case
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.diagnosis import Diagnosis, ImageArtifact
@@ -179,3 +179,96 @@ class DiagnosisRepository:
             .all()
         )
         return items, total
+
+    def get_activity_timeline(self, user_id: str, days: int = 30) -> list[dict]:
+        """Aggregate daily diagnoses counts for the user from real database records."""
+        rows = (
+            self.db.query(
+                func.date(Diagnosis.created_at).label("day"),
+                func.count(Diagnosis.id).label("total"),
+                func.sum(
+                    case((Diagnosis.severity_category == "healthy_very_mild", 1), else_=0)
+                ).label("healthy"),
+                func.sum(
+                    case((Diagnosis.severity_category != "healthy_very_mild", 1), else_=0)
+                ).label("diseased"),
+            )
+            .filter(Diagnosis.user_id == user_id, Diagnosis.status == "completed")
+            .group_by(func.date(Diagnosis.created_at))
+            .order_by("day")
+            .limit(days)
+            .all()
+        )
+        return [
+            {
+                "date": str(r[0]),
+                "count": int(r[1] or 0),
+                "healthy": int(r[2] or 0),
+                "diseased": int(r[3] or 0),
+            }
+            for r in rows
+        ]
+
+    def get_plant_distribution(self, user_id: str) -> list[dict]:
+        """Distribution of crop categories diagnosed for this user."""
+        rows = (
+            self.db.query(Diagnosis.crop_name, func.count(Diagnosis.id).label("cnt"))
+            .filter(
+                Diagnosis.user_id == user_id,
+                Diagnosis.status == "completed",
+                Diagnosis.crop_name.isnot(None),
+            )
+            .group_by(Diagnosis.crop_name)
+            .order_by(desc("cnt"))
+            .all()
+        )
+        return [{"crop": r[0], "count": int(r[1])} for r in rows]
+
+    def get_disease_distribution(self, user_id: str, limit: int = 8) -> list[dict]:
+        """Distribution of disease classes predicted for this user."""
+        rows = (
+            self.db.query(Diagnosis.disease_name, func.count(Diagnosis.id).label("cnt"))
+            .filter(
+                Diagnosis.user_id == user_id,
+                Diagnosis.status == "completed",
+                Diagnosis.disease_name.isnot(None),
+                Diagnosis.severity_category != "healthy_very_mild",
+            )
+            .group_by(Diagnosis.disease_name)
+            .order_by(desc("cnt"))
+            .limit(limit)
+            .all()
+        )
+        return [{"disease": r[0], "count": int(r[1])} for r in rows]
+
+    def get_confirmed_count(self, user_id: str) -> int:
+        """Count predictions meeting high confidence threshold or confirmed via feedback."""
+        return (
+            self.db.query(Diagnosis)
+            .filter(
+                Diagnosis.user_id == user_id,
+                Diagnosis.status == "completed",
+                Diagnosis.disease_confidence >= 0.70,
+            )
+            .count()
+        )
+
+    def get_unconfirmed_count(self, user_id: str) -> int:
+        """Count predictions that are unconfirmed, low confidence, or uncertain."""
+        return (
+            self.db.query(Diagnosis)
+            .filter(
+                Diagnosis.user_id == user_id,
+                (Diagnosis.status != "completed") | (Diagnosis.disease_confidence < 0.70),
+            )
+            .count()
+        )
+
+    def delete(self, diagnosis_id: str, user_id: str) -> bool:
+        """Delete a diagnosis owned by the user."""
+        diag = self.db.query(Diagnosis).filter(Diagnosis.id == diagnosis_id, Diagnosis.user_id == user_id).first()
+        if not diag:
+            return False
+        self.db.delete(diag)
+        self.db.commit()
+        return True

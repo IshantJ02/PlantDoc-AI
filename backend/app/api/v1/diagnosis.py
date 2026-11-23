@@ -130,40 +130,104 @@ def get_user_dashboard_stats(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Get dashboard statistics for the current user."""
+    """Get rich Plant Intelligence Command Center dashboard statistics from real DB records."""
     repo = DiagnosisRepository(db)
     total = repo.count_by_user(current_user.id)
     healthy = repo.count_healthy_by_user(current_user.id)
     diseased = repo.count_diseased_by_user(current_user.id)
-    recent = repo.list_recent(current_user.id, limit=5)
+    confirmed = repo.get_confirmed_count(current_user.id)
+    unconfirmed = repo.get_unconfirmed_count(current_user.id)
+    activity_timeline = repo.get_activity_timeline(current_user.id, days=30)
+    plant_distribution = repo.get_plant_distribution(current_user.id)
+    disease_distribution = repo.get_disease_distribution(current_user.id, limit=8)
+
+    recent = repo.list_recent(current_user.id, limit=6)
 
     recent_list = []
     for d in recent:
+        thumb = None
+        for a in d.artifacts:
+            if a.artifact_type == "original":
+                thumb = f"/api/v1/diagnosis/artifacts/{a.file_path}"
+                break
         recent_list.append({
             "id": d.id,
             "diagnosis_number": d.diagnosis_number,
             "crop_name": d.crop_name,
             "disease_name": d.disease_name,
+            "confidence": d.disease_confidence,
             "severity_category": d.severity_category,
+            "affected_area_percentage": d.affected_area_percentage,
+            "thumbnail_url": thumb,
+            "status": d.status,
             "created_at": d.created_at.isoformat(),
         })
 
     from app.core.config import settings
     from app.ml.providers import get_model_provider
     from app.repositories.crop_repository import CropRepository
+    from app.repositories.timeline_repository import TimelineRepository
 
     provider = get_model_provider(settings.model_provider)
     crop_repo = CropRepository(db)
+    timeline_repo = TimelineRepository(db)
+
+    total_obs = timeline_repo.count_observations_by_user(current_user.id)
+    profiles = timeline_repo.list_profiles_by_user(current_user.id)
+    recent_plants = [
+        {
+            "id": p.id,
+            "name": p.name,
+            "crop_name": p.crop.name if p.crop else None,
+            "observation_count": len(p.observations) if p.observations else 0,
+            "latest_severity": p.observations[-1].severity_category if p.observations else None,
+            "created_at": p.created_at.isoformat(),
+        }
+        for p in profiles[:5]
+    ]
+
+    recent_reports = [
+        {
+            "id": d["id"],
+            "diagnosis_number": d["diagnosis_number"],
+            "crop_name": d["crop_name"] or "Plant Specimen",
+            "disease_name": d["disease_name"] or "Analysis",
+            "created_at": d["created_at"],
+        }
+        for d in recent_list[:4]
+    ]
 
     return {
         "total_diagnoses": total,
         "healthy_count": healthy,
         "diseased_count": diseased,
+        "confirmed_predictions": confirmed,
+        "unconfirmed_predictions": unconfirmed,
+        "total_observations": total_obs,
         "recent_diagnoses": recent_list,
+        "activity_timeline": activity_timeline,
+        "plant_distribution": plant_distribution,
+        "disease_distribution": disease_distribution,
+        "recent_plants": recent_plants,
+        "recent_reports": recent_reports,
         "supported_crops": crop_repo.count(),
         "model_provider": provider.provider_name,
         "is_production_model": provider.is_production,
     }
+
+
+@router.delete("/{diagnosis_id}")
+def delete_diagnosis(
+    diagnosis_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Delete a user diagnosis record."""
+    repo = DiagnosisRepository(db)
+    success = repo.delete(diagnosis_id, current_user.id)
+    if not success:
+        raise NotFoundError("Diagnosis", diagnosis_id)
+    return {"message": "Diagnosis deleted successfully"}
 
 
 @router.get("/artifacts/{filename}")

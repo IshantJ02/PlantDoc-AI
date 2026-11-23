@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
 
     # Model provider: development | mobilenet | production
-    model_provider: str = "development"
+    model_provider: str = "mobilenet"
     model_path: str = "ml/checkpoints/mobilenet_v2_plantdoc.pt"
     model_confidence_threshold: float = 0.70
 
@@ -62,8 +62,19 @@ class Settings(BaseSettings):
 
     @property
     def upload_path(self) -> Path:
+        base_dir = Path(__file__).resolve().parent.parent.parent
         path = Path(self.upload_dir)
+        if not path.is_absolute():
+            path = base_dir / path
         path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    @property
+    def resolved_model_path(self) -> Path:
+        base_dir = Path(__file__).resolve().parent.parent.parent
+        path = Path(self.model_path)
+        if not path.is_absolute():
+            path = base_dir / path
         return path
 
     @property

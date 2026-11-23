@@ -294,6 +294,31 @@ export interface HealthObservation {
   affected_area_percentage: number | null;
   disease_name: string | null;
   notes: string | null;
+  thumbnail_url?: string;
+}
+
+export interface ObservationDetail {
+  id: string;
+  observed_at: string;
+  disease_name: string | null;
+  severity_category: string | null;
+  severity_score: number | null;
+  affected_area_percentage: number | null;
+  notes: string | null;
+  thumbnail_url?: string | null;
+  segmentation_url?: string | null;
+}
+
+export interface ObservationComparisonResponse {
+  obs1: ObservationDetail;
+  obs2: ObservationDetail;
+  days_elapsed: number;
+  severity_delta_percentage_points: number;
+  severity_score_delta: number;
+  visual_status: string;
+  color_histogram_similarity: number;
+  summary: string;
+  disclaimer: string;
 }
 
 export interface TimelineData {
@@ -309,7 +334,15 @@ export interface DashboardStats {
   total_diagnoses: number;
   healthy_count: number;
   diseased_count: number;
+  confirmed_predictions?: number;
+  unconfirmed_predictions?: number;
+  total_observations?: number;
   recent_diagnoses: DiagnosisSummary[];
+  activity_timeline?: { date: string; count: number; healthy: number; diseased: number }[];
+  plant_distribution?: { crop: string; count: number }[];
+  disease_distribution?: { disease: string; count: number }[];
+  recent_plants?: { id: string; name: string; crop_name?: string; observation_count: number; latest_severity?: string; created_at: string }[];
+  recent_reports?: { id: string; diagnosis_number: number; crop_name: string; disease_name: string; created_at: string }[];
   supported_crops: number;
   model_provider: string;
   is_production_model: boolean;

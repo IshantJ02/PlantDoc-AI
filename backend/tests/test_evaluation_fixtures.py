@@ -94,7 +94,7 @@ class TestEvaluationFixtureSuite:
         _, encoded = cv2.imencode(".jpg", unknown_img)
         diag = self.service.run_diagnosis(self.user.id, encoded.tobytes(), "unknown_leaf.jpg")
         assert diag.id is not None
-        assert diag.model_provider == "OpenCV Computer Vision Engine"
+        assert diag.model_provider in ["MobileNetV2 Deep Learning Engine", "OpenCV Computer Vision Engine"]
 
     # 5. Car / non-plant -> strictly rejected
     def test_05_car_non_plant_rejected(self):

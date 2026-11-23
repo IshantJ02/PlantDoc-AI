@@ -24,13 +24,15 @@ services:
     environment:
       DATABASE_URL: postgresql://plantdoc:plantdoc@postgres:5432/plantdoc_ai
       JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
-      MODEL_PROVIDER: development
+      MODEL_PROVIDER: mobilenet
+      MODEL_PATH: ml/checkpoints
       UPLOAD_DIR: /app/uploads
-      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000,http://localhost:80
     ports:
       - "8000:8000"
     volumes:
       - uploads:/app/uploads
+      - ./backend/ml/checkpoints:/app/ml/checkpoints:ro
     depends_on:
       postgres:
         condition: service_healthy

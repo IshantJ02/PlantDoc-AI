@@ -5,7 +5,8 @@ import type {
   TokenResponse, LoginRequest, RegisterRequest,
   DiagnosisResponse, DiagnosisSummary, PaginatedResponse,
   Crop, Disease, DashboardStats, FeedbackRequest,
-  PlantProfile, TimelineData, AdminStats, ModelPerformance,
+  PlantProfile, TimelineData, HealthObservation, ObservationComparisonResponse,
+  AdminStats, ModelPerformance,
   AssistantResponse, SystemCapabilities, ModelObservatoryResponse,
   SolutionDiscoveryResponse, SolutionResource, AskResourceResponse,
   SolutionsAnalyticsResponse,
@@ -87,6 +88,9 @@ export const diagnosisApi = {
 
   dashboardStats: () =>
     api.get<DashboardStats>('/diagnosis/dashboard/stats').then(r => r.data),
+
+  delete: (id: string) =>
+    api.delete(`/diagnosis/${id}`).then(r => r.data),
 };
 
 // ============================================
@@ -124,8 +128,26 @@ export const timelineApi = {
     api.get<PlantProfile[]>('/timeline/profiles').then(r => r.data),
   createProfile: (data: { name: string; crop_id?: string; location?: string; notes?: string }) =>
     api.post<PlantProfile>('/timeline/profiles', data).then(r => r.data),
+  deleteProfile: (profileId: string) =>
+    api.delete(`/timeline/profiles/${profileId}`).then(r => r.data),
   getTimeline: (profileId: string) =>
     api.get<TimelineData>(`/timeline/profiles/${profileId}`).then(r => r.data),
+  addObservation: (profileId: string, data: {
+    observed_at?: string;
+    severity_category?: string;
+    severity_score?: number;
+    affected_area_percentage?: number;
+    disease_name?: string;
+    notes?: string;
+    diagnosis_id?: string;
+  }) =>
+    api.post<HealthObservation>(`/timeline/profiles/${profileId}/observations`, data).then(r => r.data),
+  deleteObservation: (observationId: string) =>
+    api.delete(`/timeline/observations/${observationId}`).then(r => r.data),
+  compare: (obs1Id: string, obs2Id: string) =>
+    api.get<ObservationComparisonResponse>('/timeline/compare', {
+      params: { obs1_id: obs1Id, obs2_id: obs2Id }
+    }).then(r => r.data),
 };
 
 // ============================================
