@@ -1,0 +1,44 @@
+# PlantDoc AI — Render Deployment Blueprint
+# Deploy instantly at https://render.com/deploy
+
+services:
+  # FastAPI Application & PyTorch Vision Engine
+  - type: web
+    name: plantdoc-api
+    runtime: python
+    region: oregon
+    plan: free
+    branch: main
+    rootDir: backend
+    buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: MODEL_PROVIDER
+        value: mobilenet
+      - key: MODEL_PATH
+        value: ml/checkpoints/mobilenet_v2_plantdoc.pt
+      - key: UPLOAD_DIR
+        value: uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 120
+      - key: CORS_ORIGINS
+        value: "https://*.vercel.app,http://localhost:5173"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: plantdoc-db
+          property: connectionString
+
+databases:
+  # Managed PostgreSQL Instance
+  - name: plantdoc-db
+    databaseName: plantdoc_ai
+    user: plantdoc
+    region: oregon
+    plan: free

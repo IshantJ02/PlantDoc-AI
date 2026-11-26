@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     # Server
     backend_host: str = "0.0.0.0"
     backend_port: int = 8000
+    port: Optional[int] = None
+
+    @property
+    def effective_port(self) -> int:
+        return self.port or self.backend_port
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -75,6 +80,8 @@ class Settings(BaseSettings):
         path = Path(self.model_path)
         if not path.is_absolute():
             path = base_dir / path
+        if path.is_dir():
+            path = path / "mobilenet_v2_plantdoc.pt"
         return path
 
     @property

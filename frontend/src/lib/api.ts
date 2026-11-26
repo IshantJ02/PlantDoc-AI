@@ -12,7 +12,7 @@ import type {
   SolutionsAnalyticsResponse,
 } from '../types';
 
-const rawApiUrl = (import.meta as any).env?.VITE_API_URL || '';
+const rawApiUrl = (import.meta as any).env?.VITE_API_BASE_URL || (import.meta as any).env?.VITE_API_URL || '';
 const baseApiUrl = rawApiUrl.replace(/\/+$/, '');
 
 const api = axios.create({

@@ -63,6 +63,9 @@ class VisionModelLoader:
                 if candidate.exists():
                     path = candidate
 
+            if path.is_dir():
+                path = path / "mobilenet_v2_plantdoc.pt"
+
             if not path.exists():
                 msg = f"MobileNetV2 checkpoint not found at: {path}. Using fallback engine."
                 logger.warning(msg)

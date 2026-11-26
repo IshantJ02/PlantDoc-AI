@@ -31,7 +31,7 @@ async def lifespan(app: FastAPI):
         try:
             from app.services.vision.model_loader import get_vision_model_loader
             loader = get_vision_model_loader()
-            loaded = loader.load_model(settings.model_path)
+            loaded = loader.load_model(settings.resolved_model_path)
             if loaded:
                 logger.info("MobileNetV2 Vision Engine initialized and resident in memory.")
             else:
@@ -57,10 +57,16 @@ app = FastAPI(
 )
 
 # CORS
+cors_origins = settings.cors_origin_list
+allow_credentials = True
+if "*" in cors_origins:
+    allow_credentials = False
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origin_list,
-    allow_credentials=True,
+    allow_origins=cors_origins if "*" not in cors_origins else ["*"],
+    allow_origin_regex=r"https:\/\/.*\.vercel\.app",
+    allow_credentials=allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -120,3 +126,8 @@ def health_check():
         "version": settings.app_version,
         "model_provider": settings.model_provider,
     }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app.main:app", host=settings.backend_host, port=settings.effective_port, reload=settings.debug)

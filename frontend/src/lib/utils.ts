@@ -83,7 +83,7 @@ export function getArtifactUrl(fileUrl: string): string {
     return fileUrl;
   }
   // Use configured backend base URL in production if present
-  const apiUrl = (import.meta as any).env?.VITE_API_URL;
+  const apiUrl = (import.meta as any).env?.VITE_API_BASE_URL || (import.meta as any).env?.VITE_API_URL;
   if (apiUrl) {
     const cleanBase = apiUrl.replace(/\/+$/, '');
     const cleanPath = fileUrl.startsWith('/') ? fileUrl : `/${fileUrl}`;

@@ -17,6 +17,11 @@ _DEFAULT_SQLITE_FILE = (_BACKEND_DIR / "plantdoc.db").resolve().as_posix()
 
 def _create_database_engine():
     db_url = settings.database_url
+
+    # Normalize legacy postgres:// URI scheme provided by some cloud hosts (Render, Supabase, Neon)
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+
     if db_url.startswith("sqlite"):
         # If relative sqlite URL like sqlite:///./plantdoc.db, anchor to backend directory
         if "plantdoc.db" in db_url and not Path(db_url.replace("sqlite:///", "")).is_absolute():
