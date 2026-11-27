@@ -103,19 +103,17 @@ Copy your database connection string (`DATABASE_URL`).
 > **Note**: If your provider gives a URL starting with `postgres://`, PlantDoc AI automatically normalizes it to `postgresql://` internally.
 
 ### Step 2: Migrate All Existing Data to PostgreSQL
-The repository includes a production migration tool ([migrate_to_postgres.py](file:///c:/Users/joshi/Desktop/PlantDoc%20AI/backend/migrate_to_postgres.py)) that transfers all 505 historical diagnoses, image artifact records, users, and botanical knowledge from `plantdoc.db` to your live PostgreSQL database:
+The repository includes a battle-tested production migration tool ([migrate_to_postgres.py](file:///c:/Users/joshi/Desktop/PlantDoc%20AI/backend/migrate_to_postgres.py)) that transfers all historical diagnoses, image artifact records, users, and botanical knowledge from `plantdoc.db` to your live PostgreSQL database with automatic SSL negotiation (`sslmode=require`) and sequence synchronization:
 
-Run from your terminal:
+Run from your terminal (passing the database URL directly or via environment variable):
 ```bash
 cd backend
-export DATABASE_URL="postgresql://user:password@your-pg-host:5432/plantdoc_ai"
-python migrate_to_postgres.py
+python migrate_to_postgres.py "postgresql://user:password@your-pg-host:5432/plantdoc_ai"
 ```
 *(On Windows PowerShell)*:
 ```powershell
 cd backend
-$env:DATABASE_URL="postgresql://user:password@your-pg-host:5432/plantdoc_ai"
-.\.venv\Scripts\python.exe migrate_to_postgres.py
+.\.venv\Scripts\python.exe migrate_to_postgres.py "postgresql://user:password@your-pg-host:5432/plantdoc_ai"
 ```
 
 *Output Confirmation*:
@@ -123,15 +121,31 @@ $env:DATABASE_URL="postgresql://user:password@your-pg-host:5432/plantdoc_ai"
 =================================================================
 PLANTDOC AI — SQLITE TO POSTGRESQL PRODUCTION MIGRATOR
 =================================================================
-[1/3] Creating target PostgreSQL schema and tables...
-      Schema created successfully.
-[2/3] Transferring records...
+Source Database : sqlite:///.../backend/plantdoc.db
+Target Database : ...-a.oregon-postgres.render.com/plantdoc_ai?sslmode=require
+=================================================================
+
+[1/4] Connecting to databases...
+      Connected successfully to: PostgreSQL 18.7 on x86_64-pc-linux-gnu
+[2/4] Ensuring target PostgreSQL schema and tables exist...
+      Target schema verified and synchronized.
+[3/4] Transferring records...
       - Users                  : 5 records copied
       - Crops                  : 7 records copied
       - Diseases               : 33 records copied
-      - Diagnoses              : 505 records copied
-      - Image Artifacts        : 1874 records copied
-[3/3] Successfully migrated records into PostgreSQL!
+      - Plant Profiles         : 4 records copied
+      - Model Versions         : 1 records copied
+      - Model Class Metrics    : 33 records copied
+      - Diagnoses              : 557 records copied
+      - Image Artifacts        : 2072 records copied
+      - Health Observations    : 10 records copied
+      - Solution Resources     : 84 records copied
+      - Solution Search Logs   : 25 records copied
+[4/4] Synchronizing PostgreSQL autoincrement sequences...
+      Diagnoses sequence successfully synchronized.
+=================================================================
+MIGRATION COMPLETE: 2831 total records migrated into PostgreSQL.
+All users, crops, diseases, diagnoses, and artifacts are now live in PostgreSQL!
 =================================================================
 ```
 

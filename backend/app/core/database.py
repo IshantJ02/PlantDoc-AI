@@ -22,6 +22,14 @@ def _create_database_engine():
     if db_url.startswith("postgres://"):
         db_url = db_url.replace("postgres://", "postgresql://", 1)
 
+    # Automatically append sslmode=require for remote PostgreSQL connections (Render, Neon, Supabase, etc.)
+    if db_url.startswith("postgresql://") and "@" in db_url:
+        host_part = db_url.split("@")[-1].split("/")[0]
+        if "localhost" not in host_part and "127.0.0.1" not in host_part:
+            if "sslmode=" not in db_url:
+                separator = "&" if "?" in db_url else "?"
+                db_url = f"{db_url}{separator}sslmode=require"
+
     if db_url.startswith("sqlite"):
         # If relative sqlite URL like sqlite:///./plantdoc.db, anchor to backend directory
         if "plantdoc.db" in db_url and not Path(db_url.replace("sqlite:///", "")).is_absolute():
@@ -33,14 +41,14 @@ def _create_database_engine():
         )
 
     try:
-        # Test PostgreSQL connection
+        # Test PostgreSQL connection with a resilient timeout for remote cloud hosts
         eng = create_engine(
             db_url,
             pool_pre_ping=True,
             pool_size=5,
             max_overflow=10,
             echo=settings.debug,
-            connect_args={"connect_timeout": 3},
+            connect_args={"connect_timeout": 15},
         )
         with eng.connect():
             pass

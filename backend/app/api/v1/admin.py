@@ -1,6 +1,6 @@
 """PlantDoc AI — Admin API Routes"""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -12,7 +12,11 @@ from app.schemas.admin import (
     AdminStatsResponse, UserAdminResponse,
     ModelPerformanceResponse, ClassMetricResponse,
     ModelObservatoryResponse, DatasetInfoResponse, PipelineComponentInfo,
+    ConfusionMatrixResponse, PipelineTelemetryResponse, DatasetExplorerResponse,
+    ExplainabilitySpecimen, ReliabilityMonitorResponse, InferenceReplayListItem,
+    InferenceReplayDetail, ModelVersionManagementResponse,
 )
+from app.services.observatory_service import ObservatoryService
 from app.repositories.user_repository import UserRepository
 from app.repositories.diagnosis_repository import DiagnosisRepository
 from app.repositories.feedback_repository import FeedbackRepository
@@ -370,4 +374,124 @@ def get_model_observatory(
         avg_inference_duration_ms=avg_inference,
         status_distribution=status_dist,
     )
+
+
+# =====================================================================
+# Model Observatory Advanced Upgrade Routes
+# =====================================================================
+
+@router.get("/observatory/metrics", response_model=dict)
+def get_observatory_metrics(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get authoritative held-out model evaluation metrics (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_evaluation_metrics()
+
+
+@router.get("/observatory/confusion-matrix", response_model=ConfusionMatrixResponse)
+def get_observatory_confusion_matrix(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get structured 33-class & 7-crop confusion matrix (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_confusion_matrix()
+
+
+@router.get("/observatory/pipeline-telemetry", response_model=PipelineTelemetryResponse)
+def get_observatory_pipeline_telemetry(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get live execution telemetry across all 9 vision pipeline stages (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_pipeline_telemetry()
+
+
+@router.get("/observatory/dataset-explorer", response_model=DatasetExplorerResponse)
+def get_observatory_dataset_explorer(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get benchmark vs model dataset provenance, distributions, and class disparities (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_dataset_explorer_data()
+
+
+@router.get("/observatory/explainability-specimens", response_model=list[ExplainabilitySpecimen])
+def get_observatory_explainability_specimens(
+    limit: int = Query(6, ge=1, le=20),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get real specimens with Grad-CAM and segmentation evidence (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_explainability_specimens(limit=limit)
+
+
+@router.get("/observatory/reliability-metrics", response_model=ReliabilityMonitorResponse)
+def get_observatory_reliability_metrics(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get live system reliability, failure distributions, and confidence telemetry (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_reliability_metrics()
+
+
+@router.get("/observatory/replay-candidates", response_model=dict)
+def get_observatory_replay_candidates(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    status_filter: str | None = Query(None),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get past diagnosis records available for non-destructive inference replay (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_replay_candidates(skip=skip, limit=limit, status_filter=status_filter)
+
+
+@router.get("/observatory/replay/{diagnosis_id}", response_model=InferenceReplayDetail)
+def get_observatory_replay_detail(
+    diagnosis_id: str,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Inspect complete stored inference details without re-running predictions (admin only)."""
+    service = ObservatoryService(db)
+    detail = service.get_replay_detail(diagnosis_id)
+    if not detail:
+        raise NotFoundError("Diagnosis", diagnosis_id)
+    return detail
+
+
+@router.get("/observatory/model-version-management", response_model=ModelVersionManagementResponse)
+def get_observatory_model_version_management(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get active model parameters, class mapping, and deployment status (admin only)."""
+    service = ObservatoryService(db)
+    return service.get_model_version_management()
+
+
+@router.get("/observatory/export-report")
+def export_observatory_report(
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Generate and download a publication-grade PDF evaluation report (admin only)."""
+    service = ObservatoryService(db)
+    pdf_bytes = service.generate_evaluation_pdf()
+    filename = f"PlantDoc_Model_Observatory_Report_{datetime.now().strftime('%Y%m%d')}.pdf"
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
 
